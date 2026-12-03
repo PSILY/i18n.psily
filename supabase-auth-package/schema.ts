@@ -1,21 +1,29 @@
-// Supabase users table for authentication
+/**
+ * Typer for de tabeller auth-pakken læser direkte i Supabase.
+ * KANONISK UDGAVE, hold filerne ens.
+ *
+ * Kun de felter, der faktisk læses. Tidsstempler er `string`: Supabase leverer
+ * dem som JSON-tekst, ikke som `Date`. i18n's udgave sagde `Date`, hvilket var
+ * en usandhed over for oversætteren — den slap igennem, fordi værdierne kun
+ * blev sendt videre til `new Date(...)`.
+ */
+
+/** Række i `users`. */
 export interface User {
   id: number;
   user_email: string;
   first_name: string;
   last_name: string;
-  password: string;
   sub_type: number;
-  created_at: Date;
 }
 
-// Handoff Tokens table for secure cross-subdomain SSO
+/** Række i `handoff_tokens`. */
 export interface HandoffToken {
   id: number;
-  code_hash: string;
   user_id: number;
-  expires_at: Date;
-  redeemed_at: Date | null;
-  created_at: Date;
-  ip_address: string | null;
+  code_hash: string;
+  expires_at: string;
+  redeemed_at: string | null;
+  created_at?: string | null;
+  ip_address?: string | null;
 }
