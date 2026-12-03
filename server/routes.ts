@@ -10,7 +10,24 @@ import { redeemHandoffToken, startCleanupJob } from "./handoff-auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Database initialization endpoint (for setup)
-  app.post("/api/setup/init-db", async (req, res) => {
+  /**
+   * OPSAETNINGSRUTERNE KRAEVER NU ADMIN. De stod helt aabne — tre POST-ruter,
+   * enhver paa internettet kunne kalde.
+   *
+   * Og det var ikke uskyldigt: `seedLanguages()` laver
+   * `upsert(..., { onConflict: "locale" })`, altsaa en FULD overskrivning af
+   * sprograekken, og frøet saetter **dansk til `status: "draft"` og 0 %**. I
+   * basen staar dansk `live` paa 99 % (maalt 2026-12-03). Et enkelt kald
+   * udefra kunne altsaa slaa platformens hovedsprog ned til kladde — og
+   * genindsaette sv, de og no som kladder.
+   *
+   * `initializeDatabase()` er til gengaeld kun `CREATE TABLE IF NOT EXISTS`,
+   * saa den er harmloes i sig selv.
+   *
+   * Intet kalder ruterne automatisk (kun DATABASE_SETUP.md, mod localhost),
+   * og fladen bruger dem ikke, saa spaerren braekker ingenting.
+   */
+  app.post("/api/setup/init-db", authenticateJWT, async (req, res) => {
     try {
       const sql = initializeDatabase();
       await seedLanguages();
@@ -24,7 +41,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create languages table and seed data
-  app.post("/api/setup/create-languages", async (req, res) => {
+  app.post("/api/setup/create-languages", authenticateJWT, async (req, res) => {
     try {
       await seedLanguages();
       res.json({
@@ -36,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Recalculate completion percentages for all language-namespace combinations
-  app.post("/api/setup/recalculate-completion", async (req, res) => {
+  app.post("/api/setup/recalculate-completion", authenticateJWT, async (req, res) => {
     try {
       const namespaces = await storage.getNamespaces();
       const languages = await storage.getAllLanguages();
