@@ -141,11 +141,12 @@ export function redirectToLogin(): void {
   if (typeof window === "undefined") return;
   
   // Build return URL (where psilyou.com should redirect after login)
-  const returnUrl = encodeURIComponent(window.location.origin);
+  const returnUrl = encodeURIComponent(window.location.origin + "/");
   
   // Redirect to psilyou.com with return URL
-  // psilyou.com will handle login and redirect back with ?handoff=CODE
-  window.location.href = `${PSILYOU_BASE_URL}/auth/login?returnUrl=${returnUrl}`;
+  // psilyou.com will handle login and redirect back with ?handoff=CODE.
+  // The login page lives at /login (/auth/login does not exist and gave a 404).
+  window.location.href = `${PSILYOU_BASE_URL}/login?returnUrl=${returnUrl}`;
 }
 
 // For development only: generate a mock JWT
